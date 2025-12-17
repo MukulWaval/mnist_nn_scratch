@@ -1,0 +1,77 @@
+#pragma once
+#include <string>
+#include <vector>
+#include <array>
+#include <fstream>
+#include <cstdint>
+#include <iostream>
+
+class Loader {
+public:
+    static constexpr int WIDTH = 28;
+    static constexpr int HEIGHT = 28;
+    static constexpr int IMAGE_SIZE = WIDTH * HEIGHT;
+
+    using Image = std::array<float, IMAGE_SIZE>;
+
+    explicit Loader(const std::string& dataset_path)
+        : path(dataset_path) {
+    }
+
+    bool load(const std::string& split) {
+        std::string img_file = path + "/" + split + "_images.bin";
+        std::string lbl_file = path + "/" + split + "_labels.bin";
+
+        std::ifstream img_in(img_file, std::ios::binary);
+        std::ifstream lbl_in(lbl_file, std::ios::binary);
+
+        if (!img_in || !lbl_in) {
+            std::cerr << "Failed to open " << img_file
+                << " or " << lbl_file << "\n";
+            return false;
+        }
+
+        images.clear();
+        labels.clear();
+
+        // reserve expected size (MNIST known counts)
+        if (split == "train") {
+            images.reserve(60000);
+            labels.reserve(60000);
+        }
+        else if (split == "test") {
+            images.reserve(10000);
+            labels.reserve(10000);
+        }
+
+        std::array<uint8_t, IMAGE_SIZE> buffer{};
+        uint8_t label;
+
+        size_t count = 0;
+        while (
+            img_in.read(reinterpret_cast<char*>(buffer.data()), IMAGE_SIZE) &&
+            lbl_in.read(reinterpret_cast<char*>(&label), 1)
+            ) {
+            Image img{};
+            for (size_t i = 0; i < IMAGE_SIZE; ++i) {
+                img[i] = buffer[i] / 255.0f;
+            }
+
+            images.push_back(img);
+            labels.push_back(label);
+            ++count;
+        }
+
+        std::cout << "Loaded " << count << " samples from " << split << "\n";
+        return true;
+    }
+
+    size_t size() const { return images.size(); }
+    const Image& get_image(size_t idx) const { return images[idx]; }
+    uint8_t get_label(size_t idx) const { return labels[idx]; }
+
+private:
+    std::string path;
+    std::vector<Image> images;
+    std::vector<uint8_t> labels;
+};
