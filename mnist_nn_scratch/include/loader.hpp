@@ -15,8 +15,6 @@ public:
     static constexpr int HEIGHT = 28;
     static constexpr int IMAGE_SIZE = WIDTH * HEIGHT;
 
-    using Image = std::array<float, IMAGE_SIZE>;
-
     explicit Loader(const std::string& dataset_path)
         : path(dataset_path) {
     }
@@ -55,7 +53,8 @@ public:
             img_in.read(reinterpret_cast<char*>(buffer.data()), IMAGE_SIZE) &&
             lbl_in.read(reinterpret_cast<char*>(&label), 1)
             ) {
-            Image img{};
+            std::vector<float> img{};
+            img.resize(IMAGE_SIZE);
             for (size_t i = 0; i < IMAGE_SIZE; ++i) {
                 img[i] = buffer[i] / 255.0f;
             }
@@ -70,11 +69,11 @@ public:
     }
 
     size_t size() const { return images.size(); }
-    const Image& get_image(size_t idx) const { return images[idx]; }
+    const std::vector<float>& get_image(size_t idx) const { return images[idx]; }
     uint8_t get_label(size_t idx) const { return labels[idx]; }
 
 private:
     std::string path;
-    std::vector<Image> images;
+    std::vector<std::vector<float>> images;
     std::vector<uint8_t> labels;
 };
