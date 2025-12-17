@@ -5,7 +5,7 @@
 #include <string>
 
 static void save_pgm(
-    const std::vector<float>& image,
+    const std::array<float, 784>& image,
     const std::string& filename,
     int width = 28,
     int height = 28
@@ -23,12 +23,24 @@ int main() {
         "C:\\Users\\kedar\\Downloads\\sample.pgm"
     );
 
+    // check first image & label
+    const auto& img = loader.get_image(0);
+    int label = loader.get_label(0);
+
+    std::cout << "Size:" << loader.size();
+    std::cout << "First train image size: " << img.size() << " | label: " << label << "\n";
+    std::cout << "Pixels: [";
+    for (int i = 0; i < img.size(); i++) {
+        std::cout << img[i] << ",";
+    }
+    std::cout << "\b]";
     std::cin.get();
+
     return 0;
 }
 
 static void save_pgm(
-    const std::vector<float>& image,
+    const std::array<float, 784>& image,
     const std::string& filename,
     int width,
     int height

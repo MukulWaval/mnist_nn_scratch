@@ -6,6 +6,9 @@
 #include <cstdint>
 #include <iostream>
 
+#define TRAIN_SIZE 60000
+#define TEST_SIZE 10000
+
 class Loader {
 public:
     static constexpr int WIDTH = 28;
@@ -36,12 +39,12 @@ public:
 
         // reserve expected size (MNIST known counts)
         if (split == "train") {
-            images.reserve(60000);
-            labels.reserve(60000);
+            images.reserve(TRAIN_SIZE);
+            labels.reserve(TRAIN_SIZE);
         }
         else if (split == "test") {
-            images.reserve(10000);
-            labels.reserve(10000);
+            images.reserve(TEST_SIZE);
+            labels.reserve(TEST_SIZE);
         }
 
         std::array<uint8_t, IMAGE_SIZE> buffer{};
